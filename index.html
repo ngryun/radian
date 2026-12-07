@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라디안 직관적으로 이해하기</title>
+<style>
+  body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; margin: 0; background: #f3f8fc; color: #0b2545; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 1.7rem; margin: 0 0 6px; }
+  p.lead { margin: 0 0 16px; color: #5f6f82; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(11,37,69,.08); }
+  svg { width: 100%; height: auto; display: block; }
+  input[type=range] { width: 100%; margin: 14px 0 6px; }
+  .vals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .val { background: #eef5fb; border-radius: 12px; padding: 12px; text-align: center; }
+  .val b { display: block; font-size: 1.5rem; }
+  .val span { font-size: .9rem; color: #5f6f82; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 8px 14px; background: #0b2545; color: #fff; cursor: pointer; }
+  button:hover { background: #1389d8; }
+  .msg { margin-top: 14px; font-weight: bold; color: #f26b1d; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>라디안 직관적으로 이해하기</h1>
+  <p class="lead">반지름 길이만큼 호를 감으면 그때의 중심각이 1라디안입니다. 슬라이더를 움직여 보세요.</p>
+  <div class="card">
+    <svg viewBox="-170 -170 340 340" aria-label="원과 호">
+      <circle cx="0" cy="0" r="120" fill="none" stroke="#c9d8e6" stroke-width="3"/>
+      <path id="sector" fill="#f26b1d" fill-opacity=".12"/>
+      <path id="arc" fill="none" stroke="#f26b1d" stroke-width="7" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="120" y2="0" stroke="#1389d8" stroke-width="4"/>
+      <line id="r2" x1="0" y1="0" stroke="#1389d8" stroke-width="4"/>
+      <circle cx="0" cy="0" r="5" fill="#0b2545"/>
+      <circle id="pt" r="8" fill="#f26b1d"/>
+      <text x="60" y="18" text-anchor="middle" font-size="14" fill="#1389d8">반지름 r</text>
+    </svg>
+    <input id="s" type="range" min="0" max="6.2832" step="0.001" value="1" aria-label="각 조절">
+    <div class="vals">
+      <div class="val"><b id="rad">1.00</b><span>라디안</span></div>
+      <div class="val"><b id="deg">57.3°</b><span>도</span></div>
+      <div class="val"><b id="len">1.00 r</b><span>호의 길이</span></div>
+    </div>
+    <div class="btns">
+      <button data-v="1">1 rad</button>
+      <button data-v="0.5236">π/6</button>
+      <button data-v="0.7854">π/4</button>
+      <button data-v="1.0472">π/3</button>
+      <button data-v="1.5708">π/2</button>
+      <button data-v="3.1416">π</button>
+      <button data-v="6.2832">2π</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+<script>
+  const R = 120, s = document.getElementById('s');
+  function draw() {
+    const t = parseFloat(s.value);
+    const x = R * Math.cos(t), y = -R * Math.sin(t);
+    const large = t > Math.PI ? 1 : 0;
+    const full = t >= 6.283;
+    const ex = full ? R * Math.cos(6.2825) : x, ey = full ? -R * Math.sin(6.2825) : y;
+    document.getElementById('arc').setAttribute('d', `M ${R} 0 A ${R} ${R} 0 ${large} 0 ${ex} ${ey}`);
+    document.getElementById('sector').setAttribute('d', `M 0 0 L ${R} 0 A ${R} ${R} 0 ${large} 0 ${ex} ${ey} Z`);
+    document.getElementById('r2').setAttribute('x2', x);
+    document.getElementById('r2').setAttribute('y2', y);
+    document.getElementById('pt').setAttribute('cx', x);
+    document.getElementById('pt').setAttribute('cy', y);
+    document.getElementById('rad').textContent = t.toFixed(2);
+    document.getElementById('deg').textContent = (t * 180 / Math.PI).toFixed(1) + '°';
+    document.getElementById('len').textContent = t.toFixed(2) + ' r';
+    document.getElementById('msg').textContent = Math.abs(t - 1) < 0.01 ? '호의 길이 = 반지름 → 이 각이 1라디안입니다' :
+      Math.abs(t - Math.PI) < 0.01 ? '반원: 호의 길이가 반지름의 π배 → π 라디안 = 180°' :
+      t >= 6.283 ? '한 바퀴: 호의 길이가 반지름의 2π배 → 2π 라디안 = 360°' : '';
+  }
+  s.addEventListener('input', draw);
+  document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { s.value = b.dataset.v; draw(); }));
+  draw();
+</script>
+</body>
+</html>
